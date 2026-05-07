@@ -1,0 +1,146 @@
+services:
+  # Managed Redis for caching and rate limiting
+  - type: redis
+    name: reskilling-redis
+    plan: free
+    ipAllowList: []
+
+  # --- Core Microservices ---
+  - type: web
+    name: auth-service
+    env: docker
+    dockerContext: ./reskilling-os
+    dockerfilePath: ./reskilling-os/services/auth-service/Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: DB_SCHEMA
+        value: auth_app
+
+  - type: web
+    name: skills-assessment
+    env: docker
+    dockerContext: ./reskilling-os
+    dockerfilePath: ./reskilling-os/services/skills-assessment/Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: DB_SCHEMA
+        value: skills
+
+  - type: web
+    name: ai-risk-scorer
+    env: docker
+    dockerContext: ./reskilling-os
+    dockerfilePath: ./reskilling-os/services/ai-risk-scorer/Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: DB_SCHEMA
+        value: risk
+
+  - type: web
+    name: path-generator
+    env: docker
+    dockerContext: ./reskilling-os
+    dockerfilePath: ./reskilling-os/services/path-generator/Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: DB_SCHEMA
+        value: paths
+
+  - type: web
+    name: content-delivery
+    env: docker
+    dockerContext: ./reskilling-os
+    dockerfilePath: ./reskilling-os/services/content-delivery/Dockerfile
+    plan: starter
+    healthCheckPath: /health
+
+  - type: web
+    name: cert-engine
+    env: docker
+    dockerContext: ./reskilling-os
+    dockerfilePath: ./reskilling-os/services/cert-engine/Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: DB_SCHEMA
+        value: certs
+
+  - type: web
+    name: job-matcher
+    env: docker
+    dockerContext: ./reskilling-os
+    dockerfilePath: ./reskilling-os/services/job-matcher/Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: ELASTICSEARCH_URL
+        sync: false
+      - key: DB_SCHEMA
+        value: jobs
+
+  - type: web
+    name: notifications
+    env: docker
+    dockerContext: ./reskilling-os
+    dockerfilePath: ./reskilling-os/services/notifications/Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: reskilling-redis
+          property: connectionString
+      - key: DB_SCHEMA
+        value: notifications
+
+  - type: web
+    name: analytics
+    env: docker
+    dockerContext: ./reskilling-os
+    dockerfilePath: ./reskilling-os/services/analytics/Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: DB_SCHEMA
+        value: analytics
