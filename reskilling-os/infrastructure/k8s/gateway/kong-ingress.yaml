@@ -1,0 +1,59 @@
+apiVersion: configuration.konghq.com/v1
+kind: KongIngress
+metadata:
+  name: reskilling-kong-ingress
+  namespace: reskilling-os
+proxy:
+  path: /
+  strip_path: true
+---
+apiVersion: configuration.konghq.com/v1
+kind: KongPlugin
+metadata:
+  name: reskilling-rate-limit
+  namespace: reskilling-os
+plugin: rate-limiting
+config:
+  minute: 100
+  policy: local
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: reskilling-kong-routes
+  namespace: reskilling-os
+  annotations:
+    kubernetes.io/ingress.class: kong
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  rules:
+  - host: api.reskilling-os.com
+    http:
+      paths:
+      - path: /auth
+        pathType: Prefix
+        backend:
+          service:
+            name: auth-service
+            port: {number: 80}
+      - path: /skills
+        pathType: Prefix
+        backend:
+          service:
+            name: skills-assessment
+            port: {number: 80}
+      - path: /risk
+        pathType: Prefix
+        backend:
+          service:
+            name: ai-risk-scorer
+            port: {number: 80}
+      - path: /paths
+        pathType: Prefix
+        backend:
+          service:
+            name: path-generator
+            port: {number: 80}
+  tls:
+  - hosts: [api.reskilling-os.com]
+    secretName: api-tls-secret

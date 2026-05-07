@@ -1,0 +1,57 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v1
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: us-east-1
+
+    - name: Login to Amazon ECR
+      id: login-ecr
+      uses: aws-actions/amazon-ecr-login@v1
+
+    - name: Build, tag, and push images
+      env:
+        ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+      run: |
+        # In a real environment, we would only build changed services
+        for svc in auth-service skills-assessment ai-risk-scorer path-generator cert-engine job-matcher notifications analytics; do
+          docker build -t $ECR_REGISTRY/reskilling-$svc:latest ./services/$svc
+          docker push $ECR_REGISTRY/reskilling-$svc:latest
+        done
+
+    - name: Setup kubectl
+      uses: azure/setup-kubectl@v3
+
+    - name: Update Kubeconfig
+      run: aws eks update-kubeconfig --name reskilling-cluster --region us-east-1
+
+    - name: Deploy to EKS
+      run: |
+        kubectl apply -f infrastructure/k8s/namespace.yaml
+        kubectl apply -f infrastructure/k8s/configmap.yaml
+        kubectl apply -f infrastructure/k8s/secrets.yaml
+        kubectl apply -f infrastructure/k8s/
+        
+        # Rollout restart to pick up new images
+        kubectl rollout restart deployment -n reskilling-os
+
+    - name: Send Slack notification
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        fields: repo,message,commit,author,action,eventName,ref,workflow,job,took
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      if: always()

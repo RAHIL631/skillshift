@@ -1,0 +1,170 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  # Auth Service
+  - name: auth-service
+    url: http://reskilling-auth:8000
+    tags: [reskilling-os]
+    routes:
+      - name: auth-route
+        paths:
+          - /api/v1/auth
+        strip_path: false
+        methods: [GET, POST, PUT, DELETE]
+    plugins:
+      - name: cors
+        config:
+          origins: ["*"]
+          methods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+          headers: [Accept, Authorization, Content-Type]
+          credentials: true
+
+  # Skills Assessment Service
+  - name: skills-assessment
+    url: http://reskilling-skills:8000
+    tags: [reskilling-os]
+    routes:
+      - name: skills-assessment-route
+        paths:
+          - /api/v1/assessments
+          - /api/v1/skills
+        strip_path: false
+        methods: [GET, POST, PUT, PATCH, DELETE]
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 60
+          hour: 1000
+          policy: local
+      - name: cors
+        config:
+          origins: ["http://localhost:3000", "http://localhost:3001"]
+          methods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+          headers: [Accept, Authorization, Content-Type]
+          credentials: true
+
+  # AI Risk Scorer Service
+  - name: ai-risk-scorer
+    url: http://reskilling-risk:8000
+    tags: [reskilling-os]
+    routes:
+      - name: ai-risk-scorer-route
+        paths:
+          - /api/v1/risk
+        strip_path: false
+        methods: [GET, POST]
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 30
+          hour: 500
+          policy: local
+
+  # Path Generator Service
+  - name: path-generator
+    url: http://reskilling-paths:8000
+    tags: [reskilling-os]
+    routes:
+      - name: path-generator-route
+        paths:
+          - /api/v1/paths
+        strip_path: false
+        methods: [GET, POST]
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 20
+          hour: 300
+          policy: local
+
+  # Content Delivery Service
+  - name: content-delivery
+    url: http://reskilling-content:8000
+    tags: [reskilling-os]
+    routes:
+      - name: content-delivery-route
+        paths:
+          - /api/v1/content
+        strip_path: false
+        methods: [GET, POST, PATCH]
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 100
+          hour: 2000
+          policy: local
+
+  # Cert Engine Service
+  - name: cert-engine
+    url: http://reskilling-certs:8000
+    tags: [reskilling-os]
+    routes:
+      - name: cert-engine-route
+        paths:
+          - /api/v1/certs
+        strip_path: false
+        methods: [GET, POST]
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 10
+          hour: 100
+          policy: local
+
+  # Job Matcher Service
+  - name: job-matcher
+    url: http://reskilling-jobs:8000
+    tags: [reskilling-os]
+    routes:
+      - name: job-matcher-route
+        paths:
+          - /api/v1/matches
+        strip_path: false
+        methods: [GET, POST]
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 30
+          hour: 500
+          policy: local
+
+  # Notifications Service
+  - name: notifications
+    url: http://reskilling-notifications:8000
+    tags: [reskilling-os]
+    routes:
+      - name: notifications-route
+        paths:
+          - /api/v1/notifications
+        strip_path: false
+        methods: [GET, POST, PATCH]
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 50
+          hour: 1000
+          policy: local
+
+  # Analytics Service
+  - name: analytics
+    url: http://reskilling-analytics:8000
+    tags: [reskilling-os]
+    routes:
+      - name: analytics-route
+        paths:
+          - /api/v1/events
+          - /api/v1/reports
+        strip_path: false
+        methods: [GET, POST]
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 100
+          hour: 2000
+          policy: local
+
+plugins:
+  - name: prometheus
+    config:
+      per_consumer: false

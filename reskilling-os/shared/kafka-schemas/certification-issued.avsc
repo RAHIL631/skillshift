@@ -1,0 +1,14 @@
+{
+  "type": "record",
+  "name": "CertificationIssued",
+  "namespace": "com.reskillingos.events",
+  "doc": "Event published when a certificate is issued to a worker.",
+  "fields": [
+    {"name": "event_id", "type": "string"},
+    {"name": "worker_id", "type": "string"},
+    {"name": "cert_id", "type": "string"},
+    {"name": "skill_name", "type": "string"},
+    {"name": "issued_at", "type": "long", "logicalType": "timestamp-millis"},
+    {"name": "expires_at", "type": ["null", "long"], "default": null}
+  ]
+}

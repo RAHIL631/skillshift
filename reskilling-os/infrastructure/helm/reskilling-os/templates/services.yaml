@@ -1,0 +1,36 @@
+{{- range $name, $config := .Values.services }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-service
+  namespace: {{ $.Values.global.namespace }}
+spec:
+  replicas: {{ $config.replicas }}
+  selector:
+    matchLabels:
+      app: {{ $name }}-service
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}-service
+    spec:
+      containers:
+      - name: {{ $name }}
+        image: {{ $.Values.global.imageRegistry }}/{{ $name }}-service:{{ $.Values.global.tag }}
+        resources:
+          limits:
+            cpu: {{ $config.cpu }}
+            memory: {{ $config.memory }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-service
+  namespace: {{ $.Values.global.namespace }}
+spec:
+  ports:
+  - port: 80
+  selector:
+    app: {{ $name }}-service
+---
+{{- end }}

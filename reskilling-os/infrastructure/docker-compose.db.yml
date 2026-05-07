@@ -1,0 +1,171 @@
+version: '3.8'
+
+services:
+  db_auth:
+    image: postgres:15-alpine
+    container_name: reskilling_auth_db
+    environment:
+      POSTGRES_DB: reskilling_auth
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+    ports:
+      - "5431:5432"
+    volumes:
+      - auth_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reskilling_auth"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db_skills:
+    image: postgres:15-alpine
+    container_name: reskilling_skills_db
+    environment:
+      POSTGRES_DB: reskilling_skills
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - skills_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reskilling_skills"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db_risk:
+    image: postgres:15-alpine
+    container_name: reskilling_risk_db
+    environment:
+      POSTGRES_DB: reskilling_risk
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+    ports:
+      - "5433:5432"
+    volumes:
+      - risk_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reskilling_risk"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db_paths:
+    image: postgres:15-alpine
+    container_name: reskilling_paths_db
+    environment:
+      POSTGRES_DB: reskilling_paths
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+    ports:
+      - "5434:5432"
+    volumes:
+      - paths_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reskilling_paths"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db_jobs:
+    image: postgres:15-alpine
+    container_name: reskilling_jobs_db
+    environment:
+      POSTGRES_DB: reskilling_jobs
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+    ports:
+      - "5435:5432"
+    volumes:
+      - jobs_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reskilling_jobs"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db_certs:
+    image: postgres:15-alpine
+    container_name: reskilling_certs_db
+    environment:
+      POSTGRES_DB: reskilling_certs
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+    ports:
+      - "5436:5432"
+    volumes:
+      - certs_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reskilling_certs"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db_notifications:
+    image: postgres:15-alpine
+    container_name: reskilling_notifications_db
+    environment:
+      POSTGRES_DB: reskilling_notifications
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+    ports:
+      - "5437:5432"
+    volumes:
+      - notifications_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reskilling_notifications"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db_analytics:
+    image: timescale/timescaledb:latest-pg15
+    container_name: reskilling_analytics_db
+    environment:
+      POSTGRES_DB: reskilling_analytics
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+    ports:
+      - "5438:5432"
+    volumes:
+      - analytics_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reskilling_analytics"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: reskilling_redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: reskilling_clickhouse
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "localhost:8123/ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  auth_db_data:
+  skills_db_data:
+  risk_db_data:
+  paths_db_data:
+  jobs_db_data:
+  certs_db_data:
+  notifications_db_data:
+  analytics_db_data:

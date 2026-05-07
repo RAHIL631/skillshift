@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: job-matcher
+  namespace: reskilling-os
+  labels: {app: job-matcher, app.kubernetes.io/part-of: reskilling-platform}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: job-matcher}}
+  template:
+    metadata: {labels: {app: job-matcher}}
+    spec:
+      containers:
+      - name: job-matcher
+        image: reskilling-os/job-matcher:latest
+        ports: [{containerPort: 8000, name: http}]
+        resources: {requests: {cpu: 500m, memory: 512Mi}, limits: {cpu: 1000m, memory: 1Gi}}
+        livenessProbe: {httpGet: {path: /health, port: http}}
+        readinessProbe: {httpGet: {path: /health, port: http}}
+        envFrom: [{configMapRef: {name: reskilling-config}}, {secretRef: {name: reskilling-secrets}}]
+        env:
+        - name: DATABASE_URL
+          valueFrom: {secretKeyRef: {name: reskilling-secrets, key: JOBS_DB_URL}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: job-matcher, namespace: reskilling-os}
+spec:
+  selector: {app: job-matcher}
+  ports: [{port: 80, targetPort: 8000, name: http}]
+  type: ClusterIP

@@ -1,0 +1,27 @@
+global:
+  namespace: reskilling-os
+  imageRegistry: reskilling-os
+  tag: latest
+
+services:
+  auth:
+    replicas: 3
+    cpu: 500m
+    memory: 512Mi
+  skills:
+    replicas: 2
+    cpu: 500m
+    memory: 512Mi
+  paths:
+    replicas: 3
+    cpu: 500m
+    memory: 1Gi
+
+persistence:
+  storageClass: "gp2" # or standard for GKE
+  size: 10Gi
+
+ingress:
+  apiHost: api.reskilling-os.com
+  appHost: app.reskilling-os.com
+  tlsEnabled: true

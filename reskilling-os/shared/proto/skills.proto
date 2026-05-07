@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package reskillingos.skills;
+
+option go_package = "github.com/reskillingos/proto/skills";
+
+service SkillsService {
+  rpc GetWorkerSkills(GetWorkerSkillsRequest) returns (WorkerSkillsResponse);
+  rpc AssessSkill(AssessSkillRequest) returns (AssessSkillResponse);
+  rpc GetSkillGaps(SkillGapsRequest) returns (SkillGapsResponse);
+}
+
+message GetWorkerSkillsRequest {
+  string worker_id = 1;
+}
+
+message WorkerSkillsResponse {
+  string worker_id = 1;
+  repeated Skill skills = 2;
+}
+
+message Skill {
+  string skill_id = 1;
+  string name = 2;
+  string category = 3;
+  float proficiency_level = 4;  // 0.0 - 1.0
+  bool verified = 5;
+}
+
+message AssessSkillRequest {
+  string worker_id = 1;
+  string skill_id = 2;
+  repeated string answers = 3;
+}
+
+message AssessSkillResponse {
+  float score = 1;
+  string assessment_id = 2;
+  repeated string feedback = 3;
+}
+
+message SkillGapsRequest {
+  string worker_id = 1;
+  string target_role = 2;
+}
+
+message SkillGapsResponse {
+  repeated string missing_skills = 1;
+  repeated string partial_skills = 2;
+  float readiness_score = 3;
+}

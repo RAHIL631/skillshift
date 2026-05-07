@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics
+  namespace: reskilling-os
+  labels: {app: analytics, app.kubernetes.io/part-of: reskilling-platform}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: analytics}}
+  template:
+    metadata: {labels: {app: analytics}}
+    spec:
+      containers:
+      - name: analytics
+        image: reskilling-os/analytics:latest
+        ports: [{containerPort: 8000, name: http}]
+        resources: {requests: {cpu: 500m, memory: 1Gi}, limits: {cpu: 1000m, memory: 2Gi}} # Analytical workloads need more RAM
+        livenessProbe: {httpGet: {path: /health, port: http}}
+        readinessProbe: {httpGet: {path: /health, port: http}}
+        envFrom: [{configMapRef: {name: reskilling-config}}, {secretRef: {name: reskilling-secrets}}]
+        env:
+        - name: DATABASE_URL
+          valueFrom: {secretKeyRef: {name: reskilling-secrets, key: ANALYTICS_DB_URL}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: analytics, namespace: reskilling-os}
+spec:
+  selector: {app: analytics}
+  ports: [{port: 80, targetPort: 8000, name: http}]
+  type: ClusterIP

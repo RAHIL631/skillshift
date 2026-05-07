@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum NotifType {
+  ASSESSMENT_COMPLETED
+  RISK_SCORE_CALCULATED
+  PATH_GENERATED
+  PATH_STEP_COMPLETED
+  CERTIFICATE_ISSUED
+  JOB_MATCH_FOUND
+  APPLICATION_STATUS_CHANGED
+  LEARNING_REMINDER
+  SYSTEM_ALERT
+}
+
+enum NotifStatus {
+  PENDING
+  SCHEDULED
+  DELIVERED
+  FAILED
+}
+
+model Notification {
+  id           String      @id @default(uuid())
+  userId       String
+  type         NotifType
+  title        String
+  body         String
+  data         Json        // metadata specific to notification type
+  channels     String[]    // e.g. ["EMAIL", "IN_APP", "PUSH", "SMS"]
+  status       NotifStatus @default(PENDING)
+  
+  scheduledFor DateTime?   // Deferred sending via Smart Timing Engine
+  sentAt       DateTime?
+  readAt       DateTime?
+  clickedAt    DateTime?
+  createdAt    DateTime    @default(now())
+
+  engagements  NotifEngagement[]
+}
+
+model UserNotifPrefs {
+  userId            String   @id
+  
+  // Channels
+  emailEnabled      Boolean  @default(true)
+  smsEnabled        Boolean  @default(false)
+  pushEnabled       Boolean  @default(true)
+  inAppEnabled      Boolean  @default(true)
+  
+  // Frequency
+  emailFrequency    String   @default("instant") // instant, daily, weekly
+  
+  // Smart Timing
+  timezone          String   @default("UTC")
+  quietHoursStart   Int?     // 23 = 11pm (24h format in user timezone)
+  quietHoursEnd     Int?     // 7 = 7am
+  bestSendHour      Int?     // ML-detected optimal hour (0-23)
+  
+  // Contact Info
+  phoneNumber       String?
+  fcmToken          String?  // Firebase Cloud Messaging token
+  
+  // Opt-outs
+  unsubscribedFrom  String[] // Array of NotifType strings
+}
+
+model NotifEngagement {
+  id             String       @id @default(uuid())
+  notification   Notification @relation(fields: [notifId], references: [id], onDelete: Cascade)
+  notifId        String
+  
+  channel        String       // EMAIL, SMS, IN_APP, PUSH
+  event          String       // DELIVERED, OPENED, CLICKED
+  timestamp      DateTime     @default(now())
+}

@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: notif-db
+  namespace: reskilling-os
+spec:
+  ports:
+  - port: 5432
+  selector:
+    app: notif-db
+  clusterIP: None
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: notif-db
+  namespace: reskilling-os
+spec:
+  serviceName: "notif-db"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notif-db
+  template:
+    metadata:
+      labels:
+        app: notif-db
+        app.kubernetes.io/component: database
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:15-alpine
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_DB
+          value: reskilling_notifications
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: reskilling-secrets
+              key: POSTGRES_PASSWORD
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 10Gi

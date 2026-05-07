@@ -1,0 +1,67 @@
+import { fileURLToPath, URL } from "url";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import environment from "vite-plugin-environment";
+
+// Safe defaults when not running inside DFX/ICP environment
+const ii_url =
+  process.env.DFX_NETWORK === "local"
+    ? `http://rdmx6-jaaaa-aaaaa-aaadq-cai.localhost:8081/`
+    : `https://identity.internetcomputer.org/`;
+
+process.env.II_URL = process.env.II_URL || ii_url;
+process.env.STORAGE_GATEWAY_URL =
+  process.env.STORAGE_GATEWAY_URL || "https://blob.caffeine.ai";
+
+// Provide empty defaults for canister/DFX env vars so the app boots without ICP
+process.env.CANISTER_ID_BACKEND = process.env.CANISTER_ID_BACKEND || "";
+process.env.CANISTER_ID_FRONTEND = process.env.CANISTER_ID_FRONTEND || "";
+process.env.DFX_NETWORK = process.env.DFX_NETWORK || "ic";
+
+export default defineConfig({
+  logLevel: "warn",
+  build: {
+    emptyOutDir: true,
+    sourcemap: false,
+    minify: false,
+  },
+  css: {
+    postcss: "./postcss.config.js",
+  },
+  optimizeDeps: {
+    esbuildOptions: {
+      define: {
+        global: "globalThis",
+      },
+    },
+  },
+  server: {
+    port: 3000,
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8888",
+        changeOrigin: true,
+      },
+    },
+  },
+  plugins: [
+    environment("all", { prefix: "CANISTER_" }),
+    environment("all", { prefix: "DFX_" }),
+    environment(["II_URL"]),
+    environment(["STORAGE_GATEWAY_URL"]),
+    react(),
+  ],
+  resolve: {
+    alias: [
+      {
+        find: "declarations",
+        replacement: fileURLToPath(new URL("../declarations", import.meta.url)),
+      },
+      {
+        find: "@",
+        replacement: fileURLToPath(new URL("./src", import.meta.url)),
+      },
+    ],
+    dedupe: ["@dfinity/agent"],
+  },
+});

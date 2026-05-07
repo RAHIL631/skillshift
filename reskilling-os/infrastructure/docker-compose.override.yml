@@ -1,0 +1,55 @@
+# docker-compose.override.yml
+# Development overrides - hot reload, debug logging, etc.
+version: "3.9"
+
+services:
+  skills-assessment:
+    volumes:
+      - ../services/skills-assessment:/app
+    environment:
+      SQL_ECHO: "true"
+      LOG_LEVEL: DEBUG
+    command: [ "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001", "--reload" ]
+
+  ai-risk-scorer:
+    volumes:
+      - ../services/ai-risk-scorer:/app
+    environment:
+      LOG_LEVEL: DEBUG
+    command: [ "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002", "--reload" ]
+
+  path-generator:
+    volumes:
+      - ../services/path-generator:/app
+    environment:
+      LOG_LEVEL: DEBUG
+    command: [ "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8003", "--reload" ]
+
+  content-delivery:
+    volumes:
+      - ../services/content-delivery:/app
+    environment:
+      LOG_LEVEL: DEBUG
+    command: [ "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8004", "--reload" ]
+
+  job-matcher:
+    volumes:
+      - ../services/job-matcher:/app
+    environment:
+      LOG_LEVEL: DEBUG
+    command: [ "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8006", "--reload" ]
+
+  analytics:
+    volumes:
+      - ../services/analytics:/app
+    environment:
+      LOG_LEVEL: DEBUG
+    command: [ "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8008", "--reload" ]
+
+  notifications:
+    volumes:
+      - ../services/notifications/src:/app/src
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+    command: [ "node", "src/index.js" ]

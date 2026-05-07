@@ -1,0 +1,14 @@
+{
+  "type": "record",
+  "name": "PathGenerated",
+  "namespace": "com.reskillingos.events",
+  "doc": "Event published when an AI learning path is generated for a worker.",
+  "fields": [
+    {"name": "event_id", "type": "string"},
+    {"name": "worker_id", "type": "string"},
+    {"name": "path_id", "type": "string"},
+    {"name": "recommended_courses", "type": {"type": "array", "items": "string"}},
+    {"name": "estimated_duration_hours", "type": "int"},
+    {"name": "timestamp", "type": "long", "logicalType": "timestamp-millis"}
+  ]
+}

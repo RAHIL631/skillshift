@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: path-generator
+  namespace: reskilling-os
+  labels:
+    app: path-generator
+    app.kubernetes.io/part-of: reskilling-platform
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: path-generator
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: path-generator
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions: [ {key: app, operator: In, values: [path-generator]} ]
+              topologyKey: "kubernetes.io/hostname"
+      containers:
+      - name: path-generator
+        image: reskilling-os/path-generator:latest
+        ports:
+        - containerPort: 8000
+          name: http
+        resources:
+          requests:
+            cpu: 500m
+            memory: 512Mi
+          limits: {cpu: 1000m, memory: 2Gi} # Increased memory for LLM orchestration
+        livenessProbe:
+          httpGet: {path: /health, port: http}
+          initialDelaySeconds: 30
+        readinessProbe:
+          httpGet: {path: /health, port: http}
+          initialDelaySeconds: 10
+        envFrom:
+        - configMapRef: {name: reskilling-config}
+        - secretRef: {name: reskilling-secrets}
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef: {name: reskilling-secrets, key: PATHS_DB_URL}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: path-generator
+  namespace: reskilling-os
+spec:
+  selector: {app: path-generator}
+  ports: [{port: 80, targetPort: 8000, name: http}]
+  type: ClusterIP

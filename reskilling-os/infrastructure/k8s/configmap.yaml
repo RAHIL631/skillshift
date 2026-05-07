@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reskilling-config
+  namespace: reskilling-os
+data:
+  KAFKA_BOOTSTRAP_SERVERS: "kafka-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092"
+  REDIS_URL: "redis-master.shared.svc.cluster.local:6379"
+  ELASTICSEARCH_URL: "http://elasticsearch-master.shared.svc.cluster.local:9200"
+  JWT_ALGORITHM: "HS256"
+  VITE_API_URL: "https://api.reskilling-os.com"

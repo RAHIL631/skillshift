@@ -1,0 +1,31 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: reskilling-main-ingress
+  namespace: reskilling-os
+  annotations:
+    kubernetes.io/ingress.class: nginx # Or alb.ingress.kubernetes.io
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  rules:
+  - host: app.reskilling-os.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: worker-portal
+            port: {number: 80}
+  - host: admin.reskilling-os.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: employer-dashboard
+            port: {number: 80}
+  tls:
+  - hosts: [app.reskilling-os.com, admin.reskilling-os.com]
+    secretName: app-tls-secret

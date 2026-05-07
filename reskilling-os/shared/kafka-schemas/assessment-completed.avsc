@@ -1,0 +1,14 @@
+{
+  "type": "record",
+  "name": "AssessmentCompleted",
+  "namespace": "com.reskillingos.events",
+  "doc": "Event published when a worker completes a skills assessment.",
+  "fields": [
+    {"name": "event_id", "type": "string"},
+    {"name": "worker_id", "type": "string"},
+    {"name": "assessment_id", "type": "string"},
+    {"name": "skill_gaps", "type": {"type": "array", "items": "string"}},
+    {"name": "score", "type": "float"},
+    {"name": "timestamp", "type": "long", "logicalType": "timestamp-millis"}
+  ]
+}

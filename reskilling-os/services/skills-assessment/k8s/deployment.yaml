@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: skills-assessment
+  namespace: reskilling-os
+  labels:
+    app: skills-assessment
+    app.kubernetes.io/part-of: reskilling-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: skills-assessment
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: skills-assessment
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - skills-assessment
+              topologyKey: "kubernetes.io/hostname"
+      containers:
+      - name: skills-assessment
+        image: reskilling-os/skills-assessment:latest
+        ports:
+        - containerPort: 8000
+          name: http
+        resources:
+          requests:
+            cpu: 500m
+            memory: 512Mi
+          limits:
+            cpu: 1000m
+            memory: 1Gi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 10
+        envFrom:
+        - configMapRef:
+            name: reskilling-config
+        - secretRef:
+            name: reskilling-secrets
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: reskilling-secrets
+              key: SKILLS_DB_URL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: skills-assessment
+  namespace: reskilling-os
+spec:
+  selector:
+    app: skills-assessment
+  ports:
+  - port: 80
+    targetPort: 8000
+    name: http
+  type: ClusterIP
